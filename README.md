@@ -1,3 +1,9 @@
+# Exact Matching research notes
+
+[Quadratic margins](integer.md) proves an interior period bound and gives a deterministic witness algorithm for bounded cycle changes. See [implementation](integer.py) and [tests](check_integer.py).
+
+[Two prescribed edges](pins.md) gives a sufficient condition for forcing a residue.
+
 # A cancellation obstruction for Exact Matching
 
 For the [Exact Matching problem](https://doi.org/10.4230/LIPIcs.STACS.2023.29),
