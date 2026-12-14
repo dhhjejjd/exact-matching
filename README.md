@@ -148,3 +148,5 @@ Our finite-difference argument concerns polynomial **exponents**.
 ## Follow-up
 
 [Reciprocal labelings](reciprocal.md) give a general-graph promise algorithm, a sharp linear list size in a restricted model and an exponential obstruction to counting sign-changing directions.
+
+[Constant matching sums](flatten.md) gives an odd subdivision preserving all red counts while making every low-degree polynomial objective constant on all perfect matchings.
