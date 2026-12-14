@@ -10,12 +10,12 @@ in a perfect matching. Red counts use weights 0 and 1.
 **Theorem.** From any minimum and maximum perfect matchings one can
 compute a period 1 <= d <= D such that
 
-    a + 320 D虏 <= k <= b - 320 D虏
+    a + 320 D² <= k <= b - 320 D²
     implies  k in W  iff  k mod d belongs to W mod d.
 
 Only residues occurring somewhere in W are used. The quadratic order
 of the margin is necessary in general. For an arbitrary target there
-is a deterministic decision and witness algorithm in N^O(D虏) time,
+is a deterministic decision and witness algorithm in N^O(D²) time,
 where N is input size. It does not require a list of attainable
 residues. The exponent depends on D.
 
@@ -113,7 +113,7 @@ claim after scaling back.
 
 **Interval.** Suppose there are at least 100R items at most R, and
 for each q in [2,R] at least 102R items are not divisible by q.
-For total sum T all integers in [101R虏,T-101R虏] are subset sums.
+For total sum T all integers in [101R²,T-101R²] are subset sums.
 
 Use 100R items for a progression u,u+q,...,u+Rq as above. From the
 remaining items pick a common batch of at most q-1 items covering
@@ -122,7 +122,7 @@ every residue modulo q by subset sums, using the stabilizer argument
 (q-1)R. Thus every integer from u+(q-1)R through u+Rq can be made
 by adding a representative to a progression term. This interval has
 width R. Each further item extends the interval by its own size.
-The progression items and batch together weigh at most 101R虏, proving
+The progression items and batch together weigh at most 101R², proving
 the stated bound at both ends.
 
 ## 3. Choosing the modulus before the representative
@@ -135,23 +135,23 @@ If some q in [2,R] has
 discard those gains, replace d by d q and repeat with the new R.
 Stop when no such q exists. Every retained gain is divisible by d.
 Over the discarding steps the old d values sum to at most D and the
-old R values to at most 2D. Thus less than or equal to 206D虏 total
+old R values to at most 2D. Thus less than or equal to 206D² total
 gain is discarded.
 
 For k in the stated interior and of an attainable residue choose Y by
-Section 1. The intact gains total S >= b-a-208D虏. At most 2(d-1)D
+Section 1. The intact gains total S >= b-a-208D². At most 2(d-1)D
 mass was broken, so for each q in [2,R] there remains at least 102RD
 mass of nonmultiples of q after testing divisibility on the scaled
 items (mass measured in original units). Each item weighs at most D
 before scaling. Hence the intact gains divided by d satisfy the
 nonmultiple condition. There are at least 100R items even for R=1,
-since b-a >= 640D虏.
+since b-a >= 640D².
 
 With y=w(Y), we have
 
-    k-y >= 319D虏,           S-(k-y) >= 112D虏.
+    k-y >= 319D²,           S-(k-y) >= 112D².
 
-Both margins exceed 101dR虏, and k-y is divisible by d. Apply the
+Both margins exceed 101dR², and k-y is divisible by d. Apply the
 interval lemma and switch the resulting subset of intact cycles
 from Y to reach k. Necessity of the residue condition is immediate.
 
@@ -162,7 +162,7 @@ An attainable integer within h of the minimum is among the first
 h+1 distinct weights. By the cited Theorem 9, trying all partial
 matchings of at most 2h forced edges and minimizing the completion
 finds it. Negation handles the maximum. This settles the two margins
-with h <= 320D虏.
+with h <= 320D².
 
 In the interior enumerate the possible broken retained sets of size
 at most floor(2(d-1)D/d). For each guess fix the A sides of all other
@@ -194,7 +194,7 @@ require j congruent to D-1 modulo D, already too large. Yet every
 residue modulo each d <= D is attained: the two generators are
 coprime and their coefficients may be reduced modulo d. Thus no
 choice of period up to D can give the stated residue characterization
-with an o(D虏) margin. This is not a runtime lower bound.
+with an o(D²) margin. This is not a runtime lower bound.
 
 ## Verification and scope
 
