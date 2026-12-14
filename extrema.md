@@ -12,8 +12,10 @@ and D such that, on [a+320D²,b-320D²], an integer is attainable iff
 its residue modulo d occurs anywhere. Decision and witness recovery
 for every target take deterministic time N^O(D²) in input size N.
 
-The [bounded-change approach](https://github.com/fermionoid/deterministic-exact-matching/blob/f4415710f37af6d8bd70701f72655bafcb6008f6/research/bounded-change.md)
-assumes a bound at all matchings. The earlier proof in this repository
+The first proof in [fermionoid's bounded-change note](https://github.com/fermionoid/deterministic-exact-matching/blob/f4415710f37af6d8bd70701f72655bafcb6008f6/research/bounded-change.md)
+already explicitly permits bounds at just two extrema via an LCM argument.
+Here we retain a period at most D and quadratic margins and search depth
+under that same local hypothesis. The earlier proof in this repository
 uses a bound at a mixed choice of sides of disjoint cycles. Such a
 choice can lie far from both extrema. We remove that use below.
 The [ordered shortcut test](anchors.md) is also unnecessary here.
