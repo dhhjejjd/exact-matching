@@ -144,3 +144,7 @@ The [affine-slice example](https://github.com/fermionoid/deterministic-exact-mat
 concerns a different matrix with entries proportional to (lambda+i)^j.
 Our finite-difference argument concerns polynomial **exponents**.
 
+
+## Follow-up
+
+[Reciprocal labelings](reciprocal.md) give a general-graph promise algorithm, a sharp linear list size in a restricted model and an exponential obstruction to counting sign-changing directions.
