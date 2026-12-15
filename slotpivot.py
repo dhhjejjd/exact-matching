@@ -1,6 +1,6 @@
 """Constrained deletion slots. Finite verifier, Python 3.10+, NetworkX.
-For small examples we enumerate path-matchings in the mixed-minor
-oracle. The polynomial oracle in the proof uses Cunningham--Geelen.
+Mixed Tutte minors use even factors. The original recursive path
+enumeration is retained only as a small-instance reference.
 """
 from functools import lru_cache
 from itertools import combinations,product
@@ -13,8 +13,139 @@ def pm(G):
     return 2*len(nx.max_weight_matching(G,maxcardinality=True))==len(G)
 
 
-def oracle(G):
-    V = frozenset(G)
+def _odd_cycle(factor):
+    """Components have in- and out-degree at most one."""
+    succ = dict(factor)
+    seen = set()
+    for start in succ:
+        if start in seen:
+            continue
+        pos = {}
+        path = []
+        u = start
+        while u in succ and u not in seen:
+            seen.add(u)
+            pos[u] = len(path)
+            path.append(u)
+            u = succ[u]
+        if u in pos and (len(path)-pos[u])%2:
+            return path[pos[u]:]
+    return None
+
+
+def _augmenting_path(arcs,factor):
+    # BFS in the split graph. A left copy traverses an unmatched
+    # arc, a right copy traverses its unique matched predecessor.
+    adj = {}
+    for x,y in arcs:
+        adj.setdefault(x,[]).append(y)
+    pred = {y:x for x,y in factor}
+    used = dict(factor)
+    queue = [x for x in adj if x not in used]
+    parent = dict.fromkeys(queue)
+    seen = set()
+    for x in queue:
+        for y in adj[x]:
+            if used.get(x)==y or y in seen:
+                continue
+            seen.add(y)
+            if y in pred:
+                parent[pred[y]] = (x,y)
+                queue.append(pred[y])
+                continue
+            path = [(x,y)]
+            while parent[x] is not None:
+                prev,v = parent[x]
+                path.extend([(x,v),(prev,v)])
+                x = prev
+            return path[::-1]
+    return None
+
+
+def _expand(factor,cycle,node,original):
+    # Route through an even-length segment of the symmetric odd cycle.
+    # The unused vertices form an even path, tiled by directed 2-cycles.
+    lifted = {original[e] for e in factor}
+    entry = next((original[x,y][1] for x,y in factor if y==node),None)
+    exit_at = next((original[x,y][0] for x,y in factor if x==node),None)
+    if entry is None:
+        entry = cycle[0] if exit_at is None else exit_at
+    if exit_at is None:
+        exit_at = entry
+    i = cycle.index(entry)
+    order = cycle[i:]+cycle[:i]
+    if order.index(exit_at)%2:
+        order = order[:1]+order[:0:-1]
+    j = order.index(exit_at)
+    lifted.update(zip(order[:j],order[1:j+1]))
+    for i in range(j+1,len(order),2):
+        x,y = order[i:i+2]
+        lifted.update(((x,y),(y,x)))
+    return lifted
+
+
+def _augment(arcs,factor):
+    """Pap's Simple-Augment, Babenko arXiv:1004.2115, Algorithm 1.
+    Uses the basic polynomial algorithm, not the accelerated version.
+    Arcs are pairs of integers. Each contraction keeps one lift per
+    parallel class since cardinality and cycle parity ignore multiplicity.
+    """
+    stack = []
+    while True:
+        path = _augmenting_path(arcs,factor)
+        if path is None:
+            return None
+        # Stop at the first infeasible even prefix or the final odd step.
+        for i in range(0,len(path),2):
+            candidate = factor.symmetric_difference(path[i:i+2])
+            cycle = _odd_cycle(candidate)
+            if cycle is None:
+                factor = candidate
+                continue
+            inside = set(cycle)
+            node = min(cycle)
+            original = {}
+            for x,y in arcs:
+                u = node if x in inside else x
+                v = node if y in inside else y
+                if u!=v:
+                    original.setdefault((u,v),(x,y))
+            stack.append((cycle,node,original))
+            # Contract the last FEASIBLE factor, not the odd candidate.
+            factor = {(node if x in inside else x,node if y in inside else y)
+                      for x,y in factor if x not in inside or y not in inside}
+            arcs = original.keys()
+            break
+        else:
+            while stack:
+                factor = _expand(factor,*stack.pop())
+            return factor
+
+
+def even_paths(G,A,B,R):
+    """Perfect path-matching decision on disjoint A,B,R (undirected G).
+    Cunningham, Theorem 20 and the even-factor reduction on pp. 536-537.
+    A only sends, B only receives, and internal arcs are symmetric.
+    """
+    if len(A)!=len(B):
+        return False
+    if not A:
+        return pm(G.subgraph(R))
+    idx = {x:i for i,x in enumerate(G) if x in A or x in B or x in R}
+    arcs = [(idx[x],idx[y]) for x in idx if x not in B
+            for y in G[x] if y in idx and y not in A and x!=y]
+    target = len(R)+len(A)
+    factor = set()
+    while len(factor)<target:
+        larger = _augment(arcs,factor)
+        if larger is None:
+            return False
+        assert len(larger)==len(factor)+1
+        factor = larger
+    return True
+
+
+def _minor_backends(G):
     @lru_cache(None)
     def perfect(S):
         return pm(G.subgraph(S))
@@ -31,9 +162,19 @@ def oracle(G):
                 return True
         return False
 
+    @lru_cache(None)
+    def mixed(A,B,R):
+        return even_paths(G,A,B,R) if A else perfect(R)
+    return mixed,paths
+
+
+def oracle(G):
+    V = frozenset(G)
+    mixed,_ = _minor_backends(G)
+
     def invminor(I,J):
         # Jacobi: complementary rows V-J and columns V-I.
-        return paths(I-J,J-I,V-(I|J))
+        return mixed(I-J,J-I,V-(I|J))
 
     def basis(X,Y,cap=None):
         I,J = frozenset(),frozenset()
@@ -46,6 +187,44 @@ def oracle(G):
                 break
         return I,J
     return basis
+
+
+def check_minors():
+    """Optional differential tests. Run: python -c "import slotpivot as s; s.check_minors()" """
+    counts = Counter()
+
+    # A direct terminal arc and an isolated triangle have a support
+    # permutation but no even factor of the required size.
+    G = nx.Graph([(0,1),(2,3),(3,4),(4,2)])
+    assert not even_paths(G,{0},{1},{2,3,4})
+    for G in nx.graph_atlas_g():
+        if len(G)>6:
+            continue
+        mixed,paths = _minor_backends(G)
+        V = frozenset(G)
+        for k in range(1,len(G)//2+1):
+            for a in combinations(V,k):
+                A = frozenset(a)
+                for b in combinations(V-A,k):
+                    B = frozenset(b)
+                    R = V-A-B
+                    assert mixed(A,B,R)==paths(A,B,R), (list(G.edges),A,B,R)
+                    counts['atlas'] += 1
+    rng = Random(883)
+    for i in range(1200):
+        n = rng.randrange(3,13)
+        G = nx.empty_graph(n)
+        density = rng.uniform(.08,.75)
+        G.add_edges_from(e for e in combinations(G,2) if rng.random()<density)
+        order = list(G)
+        rng.shuffle(order)
+        k = rng.randrange(1,n//2+1)
+        A,B = frozenset(order[:k]),frozenset(order[k:2*k])
+        R = frozenset(order[2*k:rng.randrange(2*k,n+1)])
+        mixed,paths = _minor_backends(G)
+        assert mixed(A,B,R)==paths(A,B,R), (list(G.edges),A,B,R)
+        counts['random'] += 1
+    print('minor comparisons',counts)
 
 
 def solve(G,D,F,d,log):
