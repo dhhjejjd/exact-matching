@@ -36,7 +36,7 @@ matching. A rectangle consists of any family of row subsets
 times any family of column subsets. A cover must contain all
 ones and no zero.
 
-**Theorem.** There is a cover of size at most N^f(h), with
+**Theorem.** There is a disjoint cover of size at most N^f(h), with
 f(h) = (h+2)^O(h+1). Each side can list the identifiers of
 rectangles containing its own input in that much time without
 seeing the other input. Conversely there is an identity
@@ -45,7 +45,10 @@ submatrix of P_M of size at least
     binom(h,floor(h/2)) / (h^2+1).
 
 In particular for any class closed under taking submatrices,
-polynomial cover size in N is equivalent to bounded h.
+polynomial cover size in N is equivalent to bounded h. The same
+equivalence holds for polynomial rank of P_M over any fixed
+field. Indeed a disjoint cover writes P_M as a sum of rank-one
+matrices, and the lower bound below is an identity submatrix.
 
 For the lower bound take subsets of the triangle indices of
 size floor(h/2) and a most frequent index sum. Use the associated
@@ -169,9 +172,20 @@ The recursion depth is at most h, with at most 64h^3+1 children
 per call. Each node uses a bounded number of closed set names
 and counts, each taking O((h+1) log N) bits. Enumeration of
 the resulting records and all checks take N^f(h) time with
-the claimed form of f. One may use a canonical hitting list on
-the row side and try all maximal proper H. This also defines
-rectangles and preserves coverage.
+the claimed form of f.
+
+To make the rectangles disjoint, fix all orders in advance.
+Require the row side to choose the first suitable hitting list
+and send its distinct proper closures in sorted order. Require
+the column side to choose the first maximal proper H containing
+all sets in (3), rejecting if none exists. Once the endpoint
+counts are known, this choice uses B alone. Each accepting pair
+now determines exactly one record by induction. Each party can
+still enumerate its own list by trying every possible message
+from the other. Alternatively these rules give a deterministic
+communication protocol with O(f(h) log N) bits when M is public.
+The parties first compare sizes, then exchange the counts,
+closures and H at each node, rejecting on any failed check.
 
 ## 5. Exact Matching on colored vertex cuts
 
@@ -281,7 +295,7 @@ edge permits augmentation.
 ## Verification and scope
 
 Run `python halltree.py` beside rowcover.py with SymPy installed.
-The checker compares rectangle acceptance with direct permutations
+The checker compares unique rectangle acceptance with direct permutations
 on all 512 three-by-three Boolean matrices and 40 seeded
 five-by-five matrices, including the height identity. It compares
 all counts and witnesses to a separate subset recursion on 100

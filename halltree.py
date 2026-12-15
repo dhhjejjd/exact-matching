@@ -81,10 +81,11 @@ class Hall:
                 return False
             if tail is None:
                 return True
-            H = tail[1]
             interval,h = self.interval(A,D)
-            if any(not F<=H and h*(len(B)-x-len(B&self.perp[F]))<y-x
-                   for F in interval):
+            near = [F for F in interval if h*(len(B)-x-len(B&self.perp[F]))<y-x]
+            first = next((H for H in interval if H<D and not any(H<G<D for G in interval)
+                          and all(F<=H for F in near)),None)
+            if tail[1]!=first:
                 return False
             return visit(tail) and all(visit(b) for b in kids)
         return len(B)==key[3] and visit(key)
@@ -122,7 +123,7 @@ def verify_matrix(R,C):
                     good += 1
                     if good>1:
                         break
-            assert bool(good)==any(H.accepts(a,set(Y)) for a in keys)
+            assert int(bool(good))==sum(H.accepts(a,set(Y)) for a in keys)
             if good==1:
                 h = max(h,len(X))
             count += 1
@@ -159,7 +160,7 @@ def test():
     H = Hall(R,range(12))
     assert H.h==2
     X = frozenset([0,1,3,4,6,7])
-    Z = frozenset([0,3,4,5,6,7])
+    Z = frozenset([0,1,3,4,5,7])
     Y = frozenset([0,1,2,6,7,9])
     assert any(H.accepts(a,Y) for a in set(H.keys(X))&set(H.keys(Z)))
     # On the checkerboard the plain (one half of rows) relation
