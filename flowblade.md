@@ -1,5 +1,11 @@
 # Conditioning on the marker quotient
 
+**Update.** The [triangle-span theorem](trihom.md) now removes
+all the internal graph restrictions below. The original arguments
+for the cycle and width bounds remain for comparison. In bounds
+1 and 2 one may respectively drop k and measure w only on the
+marker graph. The implementation uses this strengthening.
+
 This note gives deterministic ways to find an **actual basis**
 in the odd-component localization of [bladecore](bladecore.md).
 No uniform-neighborhood hypothesis is used. The difficult
@@ -392,9 +398,10 @@ SymPy, [bladecore.py](bladecore.py) and [foldspan.py](foldspan.py).
 Use consecutive nonnegative integer vertex names for the bit masks.
 The first file provides `localize` for the chart and layer
 algorithms and `width_basis` for the separate-width algorithm.
-For simplicity the chart code expands the original numerator
-polynomials directly, without the chain-factor optimization
-of Section 4. The width code uses a heuristic tree decomposition
+Both methods now use [trihom.py](trihom.py) to generate the
+internal forms. The original direct numerator expansion and
+induced Pfaffian products remain as separate comparison routines.
+The width code uses a heuristic tree decomposition
 by default. The bound for that implementation uses the actual
 bag widths. The width routines can become expensive even at
 small r due to the simultaneous copies.

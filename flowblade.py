@@ -13,6 +13,7 @@ import sympy as sp
 from sympy.polys.matrices import DomainMatrix
 
 from bladecore import contacts, masks, perfect, sample, small_cluster, transform
+from trihom import triangle_basis
 
 
 def independent(matrix):
@@ -241,7 +242,8 @@ def generators(H,D,P,X):
             return
     Z = relations(P,X)
     r = len(next(iter(X.values())))
-    for lookup,M in circulation_forms(H.subgraph(D)):
+    lookup,forms = triangle_basis(H.subgraph(D))
+    for M in forms:
         for A,B in combinations_with_replacement(Z,2):
             u = sp.zeros(r*(r-1)//2,1)
             for v,x in A:
@@ -364,14 +366,15 @@ def width_basis(H,Q,sites,assignment=None):
                 B.col_del(j)
                 z.append((v,(-1)**j*B.det(method='domain-ge')*X[q]))
             Z.append(z)
+        lookup,forms = triangle_basis(H.subgraph(sites[i]))
         for B,C in combinations_with_replacement(Z,2):
-            T = {v for v,_ in B+C}
-            for M in inverse_entries(H.subgraph(sites[i]),T):
+            for M in forms:
                 col = sp.zeros(r*(r-1)//2,1)
                 for v,x in B:
                     for w,y in C:
-                        if M[v,w]:
-                            col += M[v,w]*wedge(x,y)
+                        c = M[lookup[v],lookup[w]]
+                        if c:
+                            col += c*wedge(x,y)
                 if any(col):
                     yield col
 
