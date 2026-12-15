@@ -24,8 +24,8 @@ def profile(P,p):
     return tuple(y)
 
 
-def cheapest(G,I,y):
-    """Expand the degree nodes for one integral partial prescription."""
+def cheapest(G,I,y,*,maximum=False):
+    """Minimum (or maximum) red count at one integral prescription."""
     n,B,S,J = G
     free = [[i for i,T in enumerate(S) if v in T and i not in I] for v in range(n)]
     H = nx.Graph()
@@ -34,7 +34,7 @@ def cheapest(G,I,y):
         H.add_edge(u,v,weight=0,record=(u,v,-1,-1))
     for u,v in combinations(range(n),2):
         # Parallel red is dominated by blue only for two untracked ends.
-        if H.has_edge(u,v):
+        if H.has_edge(u,v) and not maximum:
             continue
         choice = next(((i,j) for i in free[u] for j in free[v] if pair(i,j) in J),None)
         if choice is not None:
@@ -53,7 +53,8 @@ def cheapest(G,I,y):
         if pair(i,j) in J:
             a,b = ('R',i,t),('R',j,s)
             H.add_edge(a,b,weight=1,record=(a,b,i,j))
-    M = nx.min_weight_matching(H)
+    M = (nx.max_weight_matching(H,maxcardinality=True) if maximum
+         else nx.min_weight_matching(H))
     if 2*len(M)!=len(H):
         return None
     mate = {u:v for a,b in M for u,v in ((a,b),(b,a))}
