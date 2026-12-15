@@ -1,5 +1,9 @@
 # Exact Matching with separate matching polytopes for the colors
 
+**Update.** [Shared spare supplies](sparebox.md) gives a second
+proof of Section 3 and an explicit double exponential parameter
+bound. The original proof below remains valid.
+
 Let B and R be the blue and red edge sets of an undirected graph G.
 Write M(F) for the convex hull of the incidence vectors of **all
 matchings** in F, including the empty matching. After an ordinary
@@ -361,10 +365,11 @@ Run `python colorpoly.py` with NetworkX, SciPy, SymPy and the
 neighboring modules. The reference code uses integer cutting
 planes via SciPy MILP to suggest prices and verifies the
 resulting upper budget by exact weighted matching. Correctness
-does not require optimal proposals. It calls the signed
-width-dependent basis routine in [flowblade.py](flowblade.py)
-with cut thinning. It does not implement the full FPT grid
-algorithm or the polynomial-time ellipsoid search. For a
+does not require optimal proposals. Projection now defaults
+to [sparebox.py](sparebox.py). Passing `projection=project_width`
+uses the signed width-dependent basis in [flowblade.py](flowblade.py)
+with cut thinning. The code does not implement the polynomial-time
+ellipsoid search or the directed grid algorithm. For a
 level with at most d_h+2 candidates the code also uses direct
 subsets, forcing selected ports by leaves.
 

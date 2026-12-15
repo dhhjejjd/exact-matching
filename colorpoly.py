@@ -1,9 +1,9 @@
 """Two matching polytopes for Exact Matching. See colorpoly.md.
 
 Reference implementation. The price search uses SciPy for proposals
-only. The certified bounds and decision use integer arithmetic. The
-site selector uses the exact width-dependent backend of flowblade,
-not a directed grid finder. Small inputs only.
+only. The certified bounds and decision use integer arithmetic.
+The default projection uses sparebox. The older width-dependent
+method is available as project_width. Small inputs only.
 """
 from collections import Counter
 from itertools import combinations, product
@@ -12,8 +12,8 @@ from random import Random
 import networkx as nx
 
 from bladecore import perfect, regions, structure
-from flowblade import width_basis
 from foldspan import boxes
+from sparebox import project
 
 
 def minus(H, X):
@@ -27,12 +27,13 @@ def new(H, n):
     return V
 
 
-def project(H, P, L, t, cap, stats):
+def project_width(H, P, L, t, cap, stats):
     """Yield (leading box, residual graph on all L plus private vertices).
 
     Uses nonnegative integer vertex names. The residual graph is
     matched after deleting a suffix Y contained in L.
     """
+    from flowblade import width_basis
     if t == 0:
         yield (), H
         return
@@ -129,7 +130,7 @@ def propose(H, n):
     return b
 
 
-def solve(n, blue, red, b=None, stats=None):
+def solve(n, blue, red, b=None, stats=None, projection=project):
     """Map all attainable counts to (blue pairs, red pairs) on 0..n-1."""
     blue,red = list(blue),list(red)
     if stats is None:
@@ -181,7 +182,7 @@ def solve(n, blue, red, b=None, stats=None):
                     J.add_edges_from(zip(fixed,new(J,t)))
                     yield [(v,) for v in fixed],J
             else:
-                yield from project(G,P,L,t,cap,stats)
+                yield from projection(G,P,L,t,cap,stats)
 
         for t in range(min(len(P),cap)+1):
             for lead,R in branches(t):
