@@ -306,8 +306,8 @@ def inverse_entries(G,T):
         yield M
 
 
-def width_basis(H,Q,sites,assignment=None):
-    """Use signed products instead of constructing explicit chart coordinates."""
+def width_basis(H,Q,sites,assignment=None,cuts=False):
+    """Use signed products. cuts=True uses SCC order, or pass a supply order."""
     from pfspace import mask,span
     N = contacts(H,Q,sites)
     m,r = len(sites),len(Q)-len(sites)
@@ -397,8 +397,13 @@ def width_basis(H,Q,sites,assignment=None):
         common = [min(E[j] for E,c in terms) for j in range(len(names))]
         products = [tuple(int(str(s)[1:]) for s,d,g in zip(names,E,common) for _ in range(d-g))
                     for E,c in terms]
+        graph,tree = K,None
+        if cuts is not False:
+            from cuttensor import marker_query
+            supply_order = None if cuts is True else [order.index(q) for q in cuts]
+            graph,tree,_ = marker_query(K,m,products,supply_order)
         return any(sum(c*terms[j][1] for j,c in row.items())!=0
-                   for row in span(K,products))
+                   for row in span(graph,products,tree))
 
     @lru_cache(None)
     def oracle(I):
