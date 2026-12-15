@@ -53,8 +53,17 @@ def endpoint(G,Y,color,discount=frozenset()):
 
 
 def certified_endpoint(G,Y,color,discount=frozenset()):
+    V = set(G)
+    arcs = [(i,j) for i in V-Y for j in G[i]]
+    bonus = len(G)+1
+    profit = [bonus-charge(G,u,v,color,discount) for u,v in arcs]
+    return bonus*len(V-Y)-certified_factor(G,arcs,profit)
+
+
+def certified_factor(G,arcs,profit):
     """Cut generation for Kiraly-Makai's LP. Only return certified values.
-    Runtime of this practical solver is not the theoretical time bound.
+    Requires odd-cycle-symmetric arc weights. Runtime of this practical
+    solver is not the theoretical time bound.
     """
     from fractions import Fraction
     from math import lcm
@@ -62,11 +71,8 @@ def certified_endpoint(G,Y,color,discount=frozenset()):
     from scipy.sparse import csr_matrix
 
     V = set(G)
-    arcs = [(i,j) for i in V-Y for j in G[i]]
     if not arcs:
         return 0
-    bonus = len(G)+1
-    profit = [bonus-charge(G,u,v,color,discount) for u,v in arcs]
     rows = [[j for j,e in enumerate(arcs) if e[k]==v] for v in G for k in [0,1]]
     bounds = [1]*len(rows)
     while True:
@@ -120,7 +126,7 @@ def certified_endpoint(G,Y,color,discount=frozenset()):
         if not added:
             if value.denominator!=1:
                 raise ArithmeticError('unexpected fractional optimum')
-            return bonus*len(V-Y)-int(value)
+            return int(value)
 
 
 def fast_endpoint(G,Y,color,discount=frozenset()):
