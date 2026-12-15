@@ -12,7 +12,10 @@ from double import Obstruction, simple_parts, split
 import networkx as nx
 
 
-def avoid(n,E,m,b,B,stats=None):
+def avoid(n,E,m,b,B,stats=None,*,coordinator=None):
+    """Optional coordinator receives M and a cell oracle returning a
+    matching, None, or a tuple of two conflicting edge indices.
+    """
     assert len({tuple(sorted(e[:2])) for e in E})==len(E)
     assert all(0<=u<n and 0<=v<n and u!=v for u,v,_,_ in E)
     assert m>=1
@@ -76,7 +79,7 @@ def avoid(n,E,m,b,B,stats=None):
                     break
         return opt
 
-    def search(yes,no,depth):
+    def cell(yes,no):
         stats['nodes'] += 1
         opt = walk(yes,no)
         if opt is None:
@@ -110,6 +113,15 @@ def avoid(n,E,m,b,B,stats=None):
             stats['off_branch'] += int(bool(Y&no) or not yes<=Y)
             return Y
         stats['negative'] += int(delta(C)<0)
+        return tuple(conflict)
+
+    if coordinator is not None:
+        return coordinator(M,cell)
+
+    def search(yes,no,depth):
+        conflict = cell(yes,no)
+        if not isinstance(conflict,tuple):
+            return conflict
         if depth==0:
             return UNKNOWN
         for i in conflict:
