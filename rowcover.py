@@ -5,7 +5,7 @@ verifies the no-hole condition for their observed slot unions.
 """
 from collections import Counter, defaultdict
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, product
 from math import comb
 from random import Random
 
@@ -71,7 +71,10 @@ def representative(rows,d):
     return gram.rref()[1]
 
 
-def layout_solver(n,edges,tree,partition,t,stats=None):
+def layout_solver(n,edges,tree,partition,t,stats=None,*,certificates=None):
+    """An optional builder gives a row certificate enumerator for each cut.
+    Its keys must preserve all requests as specified in halltree.md.
+    """
     stats = Counter() if stats is None else stats
     assert t>=1
     V = frozenset(range(n))
@@ -82,6 +85,8 @@ def layout_solver(n,edges,tree,partition,t,stats=None):
         adj[v][u].add(c)
 
     def groups(S):
+        if certificates is not None:
+            return [(S,certificates(S))]
         data = []
         for block in partition(S):
             G = frozenset(block)
@@ -100,6 +105,16 @@ def layout_solver(n,edges,tree,partition,t,stats=None):
         return data
 
     def shrink(table,blocks):
+        if certificates is not None:
+            seen = set()
+            out = {}
+            for (X,c),M in table.items():
+                for keys in product(*(make(X&G) for G,make in blocks)):
+                    if (c,keys) not in seen:
+                        seen.add((c,keys))
+                        out[X,c] = M
+            stats['dropped'] += len(table)-len(out)
+            return out
         # Two live lists lie in disjoint blocks, so encode by one union.
         buckets = defaultdict(dict)
         for (X,c),M in table.items():
