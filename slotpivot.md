@@ -250,10 +250,11 @@ by ordinary matching in each large patch. This proves joint FPT.
 
 [slotpivot.py](slotpivot.py) tests the slot recursion against
 direct tuple search, including overlapping domains, simultaneous
-constraints and nonbipartite graphs. It enumerates path-matchings
-for small mixed minors instead of implementing the polynomial
-oracle, so it is a finite checker, not the claimed runtime
-implementation. The dense-patch corollary is a hand proof, with
+constraints and nonbipartite graphs. Mixed minors now use the
+even-factor reduction above and Pap's Simple-Augment as given
+in [Babenko, Algorithm 1](https://arxiv.org/pdf/1004.2115#page=4).
+The original path enumeration is a small reference for
+`check_minors()` only. The dense-patch corollary is a hand proof, with
 no end-to-end implementation or formal verification here.
 
 The algorithm uses nonvanishing of generic principal Pfaffians
